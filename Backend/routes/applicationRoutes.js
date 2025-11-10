@@ -4,7 +4,8 @@ const {
   apply,
   getStudentApplications,
   giveFeedback,
-  getApplicationsForFaculty
+  getApplicationsForFaculty,
+  updateStatus
 } = require('../controllers/applicationController');
 const authMiddleware = require('../middleware/auth');
 const isStudent = require('../middleware/isStudent');
@@ -20,6 +21,7 @@ router.get('/my', authMiddleware, getStudentApplications);
 // Faculty views applications for an opportunity
 router.get('/faculty/applications', authMiddleware, isFaculty, getApplicationsForFaculty);
 
+router.put('/:id/status', authMiddleware, updateStatus);
 // Faculty gives feedback
 router.patch('/:applicationId/feedback', authMiddleware, giveFeedback);
 

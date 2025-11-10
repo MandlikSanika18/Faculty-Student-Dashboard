@@ -11,6 +11,7 @@ import ApplyForm from "./components/ApplyForm";
 import FacultyApplications from "./pages/FacultyApplications";
 import ProjectDashboard from "./pages/ProjectDashboard";
 import Analytics from "./pages/Analytics";
+import NotificationsComponent from "./pages/Notification";
 
 function App() {
   return (
@@ -59,7 +60,7 @@ function App() {
               />
             }
           />
-          
+
           <Route
             path="/student/applications"
             element={
@@ -88,12 +89,21 @@ function App() {
               />
             }
           />
-            <Route
+          <Route
             path="/faculty/analytics"
             element={
               <AuthenticatedRoute
                 element={<Analytics />}
                 allowedRoles={["faculty"]}
+              />
+            }
+          />
+          <Route
+            path="/student/notifications"
+            element={
+              <AuthenticatedRoute
+                element={<NotificationsComponent />}
+                allowedRoles={["student"]}
               />
             }
           />

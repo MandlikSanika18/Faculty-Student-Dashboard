@@ -7,7 +7,8 @@ const {
   createOpportunity,
   getAllOpen,
   updateStatus,
-  getOpportunitiesByFaculty
+  getOpportunitiesByFaculty,
+  rejectAllExceptSelected
 } = require('../controllers/opportunityController');
 
 // Faculty creates an opportunity
@@ -18,6 +19,10 @@ router.get('/open', authMiddleware, getAllOpen);
 
 // Faculty updates status
 router.patch('/:id/status', authMiddleware, updateStatus);
+
+// Reject all applications except selected one
+router.put('/opportunity/:opportunityId/reject-all', authMiddleware, rejectAllExceptSelected);
+
 
 router.get(
   "/faculty",

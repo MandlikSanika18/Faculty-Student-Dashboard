@@ -34,7 +34,6 @@ exports.createOpportunity = async (req, res) => {
   }
 };
 
-
 // Get All Open Opportunities (Students)
 exports.getAllOpen = async (req, res) => {
   try {
@@ -91,13 +90,34 @@ exports.updateStatus = async (req, res) => {
   }
 };
 
+// Reject all applications except selected ones
+exports.rejectAllExceptSelected = async (req, res) => {
+  try {
+    const { opportunityId } = req.params;
+
+    // Update all applications for this opportunity where status is NOT 'Selected'
+    const result = await Application.updateMany(
+      { opportunity: opportunityId, status: { $ne: 'Selected' } },
+      { $set: { status: 'Rejected' } }
+    );
+
+    res.json({
+      message: `Applications updated: ${result.modifiedCount} rejected`,
+      modifiedCount: result.modifiedCount
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
 exports.getOpportunitiesByFaculty = async (req, res) => {
   try {
     console.log("Fetching opportunities for faculty:", req.user);
     const facultyId = req.user.id; // assuming req.user is populated by authMiddleware
 
     const opportunities = await Opportunity.find({ postedBy: facultyId })
-      .populate("postedBy", "name email") // optional: show faculty name/email
+      .populate("postedBy", "name email" ) 
+      .populate("applicants")  
       .sort({ createdAt: -1 });
 
     res.status(200).json(opportunities);

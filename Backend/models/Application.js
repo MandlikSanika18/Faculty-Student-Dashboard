@@ -1,7 +1,6 @@
 // models/Application.js
 const mongoose = require('mongoose');
 
-
 const applicationSchema = new mongoose.Schema({
   student: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   opportunity: { type: mongoose.Schema.Types.ObjectId, ref: 'Opportunity' },

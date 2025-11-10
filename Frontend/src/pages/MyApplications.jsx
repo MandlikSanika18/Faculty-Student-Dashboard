@@ -54,13 +54,13 @@ const MyApplications = () => {
     return 0;
   });
 
-  // Get status badge color
+  // Get status badge color - UPDATED to match schema
   const getStatusColor = (status) => {
-    switch (status?.toLowerCase()) {
-      case 'accepted': return 'bg-green-100 text-green-800 border-green-200';
-      case 'rejected': return 'bg-red-100 text-red-800 border-red-200';
-      case 'pending': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-      case 'under review': return 'bg-blue-100 text-blue-800 border-blue-200';
+    switch (status) {
+      case 'Selected': return 'bg-green-100 text-green-800 border-green-200';
+      case 'Rejected': return 'bg-red-100 text-red-800 border-red-200';
+      case 'Applied': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+      case 'Under Review': return 'bg-blue-100 text-blue-800 border-blue-200';
       default: return 'bg-gray-100 text-gray-800 border-gray-200';
     }
   };
@@ -77,13 +77,13 @@ const MyApplications = () => {
     });
   };
 
-  // Count applications by status
+  // Count applications by status - UPDATED to match schema
   const statusCounts = {
     all: applications.length,
-    pending: applications.filter(app => app.status === 'pending').length,
-    accepted: applications.filter(app => app.status === 'accepted').length,
-    rejected: applications.filter(app => app.status === 'rejected').length,
-    'under review': applications.filter(app => app.status === 'under review').length,
+    Applied: applications.filter(app => app.status === 'Applied').length,
+    'Under Review': applications.filter(app => app.status === 'Under Review').length,
+    Selected: applications.filter(app => app.status === 'Selected').length,
+    Rejected: applications.filter(app => app.status === 'Rejected').length,
   };
 
   if (loading) {
@@ -196,10 +196,10 @@ const MyApplications = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                   {[
                     { status: 'all', label: 'Total', color: 'blue', count: statusCounts.all },
-                    { status: 'pending', label: 'Pending', color: 'yellow', count: statusCounts.pending },
-                    { status: 'under review', label: 'Under Review', color: 'blue', count: statusCounts['under review'] },
-                    { status: 'accepted', label: 'Accepted', color: 'green', count: statusCounts.accepted },
-                    { status: 'rejected', label: 'Rejected', color: 'red', count: statusCounts.rejected }
+                    { status: 'Applied', label: 'Applied', color: 'green', count: statusCounts.Applied },
+                    { status: 'Under Review', label: 'Under Review', color: 'blue', count: statusCounts['Under Review'] },
+                    { status: 'Selected', label: 'Selected', color: 'green', count: statusCounts.Selected },
+                    { status: 'Rejected', label: 'Rejected', color: 'red', count: statusCounts.Rejected }
                   ].map((item) => (
                     <div 
                       key={item.status}
@@ -250,9 +250,9 @@ const MyApplications = () => {
                   </div>
                 </div>
                 
-                {/* Status Filter Chips */}
+                {/* Status Filter Chips - UPDATED to match schema */}
                 <div className="flex flex-wrap gap-2 mt-6">
-                  {['all', 'pending', 'under review', 'accepted', 'rejected'].map(status => (
+                  {['all', 'Applied', 'Under Review', 'Selected', 'Rejected'].map(status => (
                     <button
                       key={status}
                       onClick={() => setFilterStatus(status)}
@@ -262,7 +262,7 @@ const MyApplications = () => {
                           : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                       }`}
                     >
-                      {status.charAt(0).toUpperCase() + status.slice(1)}
+                      {status === 'all' ? 'All' : status}
                       <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${filterStatus === status ? 'bg-white/20' : 'bg-gray-200'}`}>
                         {statusCounts[status]}
                       </span>
@@ -320,7 +320,7 @@ const MyApplications = () => {
                             )}
                           </div>
                           <span className={`px-3 py-1 rounded-full text-sm font-medium border ${getStatusColor(app.status)}`}>
-                            {app.status || 'Pending'}
+                            {app.status || 'Applied'}
                           </span>
                         </div>
                         

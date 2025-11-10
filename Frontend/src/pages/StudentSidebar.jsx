@@ -1,10 +1,56 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import axios from "axios";
 
-const StudentSidebar = ({ appliedOpportunities = [], totalOpportunities = 0 }) => {
+const StudentSidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [appliedOpportunities, setAppliedOpportunities] = useState([]);
+  const [totalOpportunities, setTotalOpportunities] = useState(0);
+  const [loading, setLoading] = useState(true);
+
+  // Fetch applications data
+  // ✅ inside useEffect
+useEffect(() => {
+  const fetchApplications = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        navigate("/login");
+        return;
+      }
+
+      const response = await axios.get("/api/applications/my", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const response_total = await axios.get("/opportunities/open", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (response.data && Array.isArray(response.data)) {
+        setAppliedOpportunities(response.data);
+        console.log("Fetched applied opportunities:", response.data.length);
+
+      } else {
+        setAppliedOpportunities([]);
+        setTotalOpportunities(0);
+      }
+    } catch (error) {
+      console.error("Error fetching applications:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchApplications();
+}, [navigate]);
+
 
   const sidebarItems = [
     {
@@ -41,8 +87,8 @@ const StudentSidebar = ({ appliedOpportunities = [], totalOpportunities = 0 }) =
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m8 0V6a2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2V6" />
         </svg>
       ),
-      path: '/student/opportunities',
-      active: location.pathname.includes('/student/opportunities'),
+      path: '/faculty/projects',
+      active: location.pathname.includes('/faculty/projects'),
       count: totalOpportunities,
       gradient: 'from-purple-500 to-pink-600'
     },
@@ -73,29 +119,26 @@ const StudentSidebar = ({ appliedOpportunities = [], totalOpportunities = 0 }) =
       count: 3, // You can replace this with actual notification count
       gradient: 'from-cyan-500 to-blue-600'
     },
-    {
-      id: 'settings',
-      label: 'Settings',
-      icon: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-      ),
-      path: '/student/settings',
-      active: location.pathname.includes('/student/settings'),
-      count: null,
-      gradient: 'from-gray-500 to-slate-600'
-    }
   ];
 
-  const pendingApplications = appliedOpportunities.filter(app => app.status === 'pending').length;
-  const acceptedApplications = appliedOpportunities.filter(app => app.status === 'accepted').length;
+  const pendingApplications = appliedOpportunities.filter(app => app.status === 'Applied' || app.status === 'Under Review').length;
+  const acceptedApplications = appliedOpportunities.filter(app => app.status === 'Selected').length;
 
   const handleLogout = () => {
     localStorage.removeItem("token");
     navigate("/login");
   };
+
+  // Show loading state if data is being fetched
+  if (loading) {
+    return (
+      <div className="w-80 bg-white/70 backdrop-blur-md shadow-2xl border-r border-white/20 flex flex-col relative overflow-hidden">
+        <div className="p-6 flex items-center justify-center h-full">
+          <div className="animate-pulse text-gray-500">Loading applications...</div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={`${sidebarCollapsed ? 'w-20' : 'w-80'} transition-all duration-500 ease-in-out bg-white/70 backdrop-blur-md shadow-2xl border-r border-white/20 flex flex-col relative overflow-hidden`}>
@@ -244,9 +287,6 @@ const StudentSidebar = ({ appliedOpportunities = [], totalOpportunities = 0 }) =
           </button>
         </div>
       </nav>
-
-      {/* Enhanced Sidebar Footer */}
-   
     </div>
   );
 };
